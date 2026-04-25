@@ -1,0 +1,264 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-sans); }
+  :root {
+    --fn-primary: #00897B;
+    --fn-light: #E0F2F1;
+    --fn-dark: #004D40;
+    --fn-bubble-out: #DCF8C6;
+    --fn-bubble-in: #FFFFFF;
+    --fn-header: #00796B;
+    --fn-text: #111;
+    --fn-muted: #666;
+    --fn-border: rgba(0,0,0,0.1);
+    --fn-bg: #ECE5DD;
+  }
+  .phone-frame {
+    width: 340px;
+    margin: 1rem auto;
+    border-radius: 32px;
+    border: 2px solid var(--color-border-tertiary);
+    overflow: hidden;
+    background: var(--fn-bg);
+    box-shadow: none;
+  }
+  .screen { display: none; flex-direction: column; height: 640px; }
+  .screen.active { display: flex; }
+
+  /* SPLASH */
+  #splash { background: var(--fn-primary); align-items: center; justify-content: center; gap: 16px; }
+  .logo-circle {
+    width: 96px; height: 96px; border-radius: 50%;
+    background: #fff; display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+  }
+  .logo-fn { font-size: 32px; font-weight: 500; color: var(--fn-primary); letter-spacing: -1px; }
+  .app-name { font-size: 22px; font-weight: 500; color: #fff; letter-spacing: 1px; }
+  .app-tagline { font-size: 13px; color: rgba(255,255,255,0.75); }
+  .splash-btn {
+    margin-top: 32px; padding: 12px 40px;
+    background: #fff; color: var(--fn-primary);
+    border: none; border-radius: 24px; font-size: 15px; font-weight: 500; cursor: pointer;
+  }
+
+  /* HEADER */
+  .fn-header {
+    background: var(--fn-header); color: #fff;
+    padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+    min-height: 56px;
+  }
+  .fn-header .back { cursor: pointer; font-size: 18px; color: #fff; background: none; border: none; }
+  .fn-header h2 { font-size: 17px; font-weight: 500; flex: 1; }
+  .fn-header .icons { display: flex; gap: 16px; font-size: 16px; }
+  .fn-header .icons span { cursor: pointer; }
+  .avatar-sm { width: 36px; height: 36px; border-radius: 50%; background: var(--fn-light); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: var(--fn-dark); flex-shrink: 0; }
+
+  /* TABS */
+  .fn-tabs { display: flex; background: var(--fn-header); }
+  .fn-tab { flex: 1; text-align: center; padding: 10px 0; font-size: 13px; color: rgba(255,255,255,0.7); cursor: pointer; border-bottom: 2px solid transparent; }
+  .fn-tab.active { color: #fff; border-bottom: 2px solid #fff; }
+
+  /* CHAT LIST */
+  .chat-list { flex: 1; overflow-y: auto; background: #fff; }
+  .chat-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; border-bottom: 0.5px solid var(--fn-border); cursor: pointer;
+  }
+  .chat-item:active { background: var(--fn-light); }
+  .chat-info { flex: 1; min-width: 0; }
+  .chat-name { font-size: 15px; font-weight: 500; color: var(--fn-text); }
+  .chat-preview { font-size: 13px; color: var(--fn-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-meta { text-align: right; }
+  .chat-time { font-size: 11px; color: var(--fn-muted); }
+  .chat-badge { background: var(--fn-primary); color: #fff; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; display: flex; align-items: center; justify-content: center; margin-top: 4px; margin-left: auto; }
+  .fab { position: absolute; bottom: 70px; right: 16px; width: 52px; height: 52px; border-radius: 50%; background: var(--fn-primary); color: #fff; font-size: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; }
+  .list-wrap { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+
+  /* BOTTOM NAV */
+  .bottom-nav { display: flex; background: #fff; border-top: 0.5px solid var(--fn-border); }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 0; cursor: pointer; font-size: 10px; color: var(--fn-muted); gap: 2px; }
+  .nav-item.active { color: var(--fn-primary); }
+  .nav-icon { font-size: 20px; }
+
+  /* CHAT SCREEN */
+  #chatscreen { background: var(--fn-bg); }
+  .chat-area { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .msg-wrap { display: flex; flex-direction: column; }
+  .msg-wrap.out { align-items: flex-end; }
+  .msg-wrap.in { align-items: flex-start; }
+  .bubble {
+    max-width: 75%; padding: 8px 12px; border-radius: 12px;
+    font-size: 14px; line-height: 1.5; position: relative;
+  }
+  .bubble.out { background: var(--fn-bubble-out); color: #111; border-bottom-right-radius: 4px; }
+  .bubble.in { background: var(--fn-bubble-in); color: #111; border-bottom-left-radius: 4px; }
+  .bubble .time { font-size: 10px; color: var(--fn-muted); text-align: right; margin-top: 2px; }
+  .date-divider { text-align: center; font-size: 11px; color: var(--fn-muted); background: rgba(255,255,255,0.7); border-radius: 12px; padding: 3px 12px; align-self: center; }
+  .chat-input-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #f0f0f0; }
+  .chat-input { flex: 1; border: none; border-radius: 20px; padding: 8px 14px; font-size: 14px; background: #fff; outline: none; }
+  .send-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--fn-primary); color: #fff; border: none; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .mic-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--fn-muted); }
+</style>
+
+<div class="phone-frame">
+
+  <!-- SPLASH SCREEN -->
+  <div class="screen active" id="splash">
+    <div class="logo-circle">
+      <span class="logo-fn">FN</span>
+    </div>
+    <div class="app-name">FAYAAS</div>
+    <div class="app-tagline">Private. Simple. Yours.</div>
+    <button class="splash-btn" onclick="goTo('home')">Get Started</button>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div class="screen" id="home">
+    <div class="fn-header">
+      <div class="logo-circle" style="width:28px;height:28px;background:rgba(255,255,255,0.2)">
+        <span style="font-size:11px;font-weight:500;color:#fff;">FN</span>
+      </div>
+      <h2>FAYAAS</h2>
+      <div class="icons">
+        <span title="Search">&#128269;</span>
+        <span title="More">&#8942;</span>
+      </div>
+    </div>
+    <div class="fn-tabs">
+      <div class="fn-tab active">Chats</div>
+      <div class="fn-tab">Status</div>
+      <div class="fn-tab">Calls</div>
+    </div>
+    <div class="list-wrap">
+      <div class="chat-list">
+        <div class="chat-item" onclick="goToChat('Nawodya','NN','Hey! Are you free tonight?','9:41 AM',2)">
+          <div class="avatar-sm">NN</div>
+          <div class="chat-info">
+            <div class="chat-name">Nawodya</div>
+            <div class="chat-preview">Hey! Are you free tonight?</div>
+          </div>
+          <div class="chat-meta">
+            <div class="chat-time">9:41 AM</div>
+            <div class="chat-badge">2</div>
+          </div>
+        </div>
+        <div class="chat-item" onclick="goToChat('Fayaas Group','FG','You: See you all tomorrow!','Yesterday',0)">
+          <div class="avatar-sm" style="background:#E8F5E9;color:#1B5E20;">FG</div>
+          <div class="chat-info">
+            <div class="chat-name">Fayaas Group</div>
+            <div class="chat-preview">You: See you all tomorrow!</div>
+          </div>
+          <div class="chat-meta">
+            <div class="chat-time">Yesterday</div>
+          </div>
+        </div>
+        <div class="chat-item" onclick="goToChat('Dilshan','DS','Thanks bro!','Yesterday',0)">
+          <div class="avatar-sm" style="background:#FFF3E0;color:#BF360C;">DS</div>
+          <div class="chat-info">
+            <div class="chat-name">Dilshan</div>
+            <div class="chat-preview">Thanks bro!</div>
+          </div>
+          <div class="chat-meta">
+            <div class="chat-time">Yesterday</div>
+          </div>
+        </div>
+        <div class="chat-item" onclick="goToChat('Amani','AM','Haha okay okay','Mon',0)">
+          <div class="avatar-sm" style="background:#FCE4EC;color:#880E4F;">AM</div>
+          <div class="chat-info">
+            <div class="chat-name">Amani</div>
+            <div class="chat-preview">Haha okay okay</div>
+          </div>
+          <div class="chat-meta">
+            <div class="chat-time">Mon</div>
+          </div>
+        </div>
+        <div class="chat-item" onclick="goToChat('Sahan','SH','voice message','Sun',1)">
+          <div class="avatar-sm" style="background:#E3F2FD;color:#0D47A1;">SH</div>
+          <div class="chat-info">
+            <div class="chat-name">Sahan</div>
+            <div class="chat-preview">&#127908; Voice message</div>
+          </div>
+          <div class="chat-meta">
+            <div class="chat-time">Sun</div>
+            <div class="chat-badge">1</div>
+          </div>
+        </div>
+      </div>
+      <button class="fab" onclick="goToChat('New Chat','NC','','',0)">&#43;</button>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item active"><span class="nav-icon">&#128172;</span>Chats</div>
+      <div class="nav-item"><span class="nav-icon">&#128247;</span>Status</div>
+      <div class="nav-item"><span class="nav-icon">&#128222;</span>Calls</div>
+      <div class="nav-item"><span class="nav-icon">&#9881;</span>Settings</div>
+    </div>
+  </div>
+
+  <!-- CHAT SCREEN -->
+  <div class="screen" id="chatscreen">
+    <div class="fn-header">
+      <button class="back" onclick="goTo('home')">&#8592;</button>
+      <div class="avatar-sm" id="chat-avatar">NN</div>
+      <div style="flex:1">
+        <h2 id="chat-contact-name">Nawodya</h2>
+        <div style="font-size:11px;color:rgba(255,255,255,0.8);">online</div>
+      </div>
+      <div class="icons">
+        <span>&#128222;</span>
+        <span>&#8942;</span>
+      </div>
+    </div>
+    <div class="chat-area" id="chatArea">
+      <div class="date-divider">Today</div>
+      <div class="msg-wrap in">
+        <div class="bubble in">Hey! Are you free tonight?<div class="time">9:38 AM</div></div>
+      </div>
+      <div class="msg-wrap in">
+        <div class="bubble in">Let's hang out 😊<div class="time">9:39 AM</div></div>
+      </div>
+      <div class="msg-wrap out">
+        <div class="bubble out">Yeah, sounds good! Where?<div class="time">9:41 AM ✓✓</div></div>
+      </div>
+    </div>
+    <div class="chat-input-bar">
+      <button class="mic-btn">&#128532;</button>
+      <input class="chat-input" id="msgInput" placeholder="Message" onkeydown="sendMsg(event)" />
+      <button class="send-btn" onclick="sendMsgBtn()">&#10148;</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goToChat(name, initials, preview, time, badge) {
+  document.getElementById('chat-contact-name').textContent = name;
+  document.getElementById('chat-avatar').textContent = initials;
+  goTo('chatscreen');
+}
+function sendMsg(e) { if(e.key === 'Enter') sendMsgBtn(); }
+function sendMsgBtn() {
+  const inp = document.getElementById('msgInput');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  const area = document.getElementById('chatArea');
+  const now = new Date();
+  const t = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-wrap out';
+  wrap.innerHTML = `<div class="bubble out">${txt}<div class="time">${t} ✓✓</div></div>`;
+  area.appendChild(wrap);
+  inp.value = '';
+  area.scrollTop = area.scrollHeight;
+  setTimeout(() => {
+    const r = document.createElement('div');
+    r.className = 'msg-wrap in';
+    r.innerHTML = `<div class="bubble in">Got it! 👍<div class="time">${t}</div></div>`;
+    area.appendChild(r);
+    area.scrollTop = area.scrollHeight;
+  }, 1000);
+}
+</script>
